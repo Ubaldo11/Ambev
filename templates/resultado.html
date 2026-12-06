@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BEES — Rota da loja</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>BEES</h1>
+        <h2>Produced by Maria Julia &amp; Daniel Ubaldo</h2>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2>Rota da loja</h2>
+
+            <p class="meta">
+                <span>Busca: <strong>"{{ termo }}"</strong></span>
+                <span>Motorista: <strong>{{ rota.motorista }}</strong></span>
+                <span>Tour: <span class="badge">{{ rota.tour_id }}</span></span>
+                <span>Placa: <strong>{{ rota.placa }}</strong></span>
+                <span>Data: <strong>{{ rota.data }}</strong></span>
+            </p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ordem</th>
+                            <th>Loja</th>
+                            <th>ID</th>
+                            <th>Hora</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in rota.entregas %}
+                        <tr class="{% if e.buscada %}destacada{% endif %}">
+                            <td>{{ e.ordem }}º</td>
+                            <td>{{ e.loja }}</td>
+                            <td>{{ e.loja_id or '—' }}</td>
+                            <td>{{ e.hora }}</td>
+                            <td>
+                                {% if e.status and e.status|lower in ['entregue', 'delivered', 'concluido', 'concluído', 'finalizado'] %}
+                                    <span class="status entregue">✔ {{ e.status }}</span>
+                                {% else %}
+                                    <span class="status nao-entregue">✘ {{ e.status or 'sem status' }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <a href="/" class="voltar">← Nova busca</a>
+        </div>
+    </main>
+</body>
+</html>

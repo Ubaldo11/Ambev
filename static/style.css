@@ -1,0 +1,275 @@
+/* ============================================================
+   BEES — Paleta: branco, preto, amarelo
+   ============================================================ */
+
+:root {
+    --branco: #ffffff;
+    --preto: #111111;
+    --preto-suave: #1f1f1f;
+    --cinza-100: #f5f5f5;
+    --cinza-200: #e5e5e5;
+    --cinza-500: #737373;
+    --amarelo: #ffcc00;
+    --amarelo-escuro: #e6b800;
+    --amarelo-claro: #fff5cc;
+    --verde: #1a7f37;
+    --vermelho: #c62828;
+    --sombra: 0 4px 16px rgba(0, 0, 0, 0.08);
+    --raio: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--cinza-100);
+    color: var(--preto);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+/* ---------- Header ---------- */
+header {
+    background: var(--preto);
+    color: var(--branco);
+    padding: 28px 16px;
+    border-bottom: 6px solid var(--amarelo);
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2rem;
+    letter-spacing: 4px;
+    color: var(--amarelo);
+    font-weight: 800;
+}
+
+header h2 {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--cinza-200);
+    letter-spacing: 1px;
+}
+
+/* ---------- Container ---------- */
+main {
+    max-width: 960px;
+    margin: 32px auto;
+    padding: 0 16px;
+}
+
+.card {
+    background: var(--branco);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    padding: 28px;
+}
+
+.card h2 {
+    margin-top: 0;
+    font-size: 1.3rem;
+    border-left: 6px solid var(--amarelo);
+    padding-left: 12px;
+}
+
+/* ---------- Formulário ---------- */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+label {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+input[type="text"],
+input[type="search"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 1rem;
+    border: 2px solid var(--cinza-200);
+    border-radius: 8px;
+    background: var(--branco);
+    color: var(--preto);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="text"]:focus,
+input[type="search"]:focus {
+    outline: none;
+    border-color: var(--amarelo);
+    box-shadow: 0 0 0 4px rgba(255, 204, 0, 0.25);
+}
+
+button,
+.btn {
+    display: inline-block;
+    padding: 12px 22px;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    border: none;
+    border-radius: 8px;
+    background: var(--amarelo);
+    color: var(--preto);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.05s;
+}
+
+button:hover,
+.btn:hover {
+    background: var(--amarelo-escuro);
+}
+
+button:active,
+.btn:active {
+    transform: scale(0.98);
+}
+
+/* ---------- Mensagens ---------- */
+.erro {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #fdecea;
+    color: var(--vermelho);
+    border-left: 4px solid var(--vermelho);
+    font-weight: 600;
+}
+
+.ok {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #e8f5ec;
+    color: var(--verde);
+    border-left: 4px solid var(--verde);
+    font-weight: 600;
+}
+
+/* ---------- Meta (motorista, tour, etc.) ---------- */
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 16px 0 8px;
+    padding: 14px 16px;
+    background: var(--cinza-100);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: var(--preto-suave);
+}
+
+.meta strong {
+    color: var(--preto);
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--amarelo);
+    color: var(--preto);
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+/* ---------- Tabela ---------- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 0.95rem;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+thead {
+    background: var(--preto);
+    color: var(--branco);
+}
+
+th {
+    text-align: left;
+    padding: 12px 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+}
+
+td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--cinza-200);
+}
+
+tbody tr:nth-child(even) {
+    background: var(--cinza-100);
+}
+
+tbody tr:hover {
+    background: var(--amarelo-claro);
+}
+
+tr.destacada {
+    background: var(--amarelo-claro) !important;
+    box-shadow: inset 4px 0 0 var(--amarelo);
+    font-weight: 700;
+}
+
+/* ---------- Status ---------- */
+.status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.status.entregue {
+    background: #e8f5ec;
+    color: var(--verde);
+}
+
+.status.nao-entregue {
+    background: #fdecea;
+    color: var(--vermelho);
+}
+
+/* ---------- Rodapé / link ---------- */
+.voltar {
+    display: inline-block;
+    margin-top: 24px;
+    color: var(--preto);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 2px solid var(--amarelo);
+    padding-bottom: 2px;
+}
+
+.voltar:hover {
+    color: var(--amarelo-escuro);
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 600px) {
+    header h1 { font-size: 1.5rem; }
+    .card { padding: 20px; }
+    th, td { padding: 8px 10px; font-size: 0.85rem; }
+    .meta { flex-direction: column; gap: 4px; }
+}
+
+/* ---------- Scroll horizontal em tabelas largas ---------- */
+.table-wrap {
+    overflow-x: auto;
+}
