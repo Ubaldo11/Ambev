@@ -43,7 +43,7 @@
                             <td>{{ e.loja_id or '—' }}</td>
                             <td>{{ e.hora }}</td>
                             <td>
-                                {% if e.status and e.status|lower in ['entregue', 'delivered', 'concluido', 'concluído', 'finalizado'] %}
+                                {% if e.status and e.status|lower in ['concluded', 'delivered', 'concluido', 'concluído', 'finalizado'] %}
                                     <span class="status entregue">✔ {{ e.status }}</span>
                                 {% else %}
                                     <span class="status nao-entregue">✘ {{ e.status or 'sem status' }}</span>
