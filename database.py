@@ -191,12 +191,12 @@ def pesquisa(termo):
             "tour_id":   primeira["tour_id"],
             "placa":     primeira["placa"],
             "data":      primeira["motorista_data"],
+            "hora":      primeira["hora"],
             "entregas": [
                 {
                     "ordem":   r["ordem"],
                     "loja":    r["loja"],
                     "loja_id": r["loja_id"],
-                    "hora":    r["hora"],
                     "status":  r["status"],
                     "data":    r["data"],
                     "buscada": (

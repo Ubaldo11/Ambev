@@ -9,7 +9,7 @@
 <body>
     <header>
         <h1>BEES</h1>
-        <h2>Produced by Maria Julia &amp; Daniel Ubaldo</h2>
+        <h2>Produced by Daniel Ubaldo</h2>
     </header>
 
     <main>
@@ -22,6 +22,7 @@
                 <span>Tour: <span class="badge">{{ rota.tour_id }}</span></span>
                 <span>Placa: <strong>{{ rota.placa }}</strong></span>
                 <span>Data: <strong>{{ rota.data }}</strong></span>
+                <span>Hora: <strong>{{ rota.hora }}</strong></span>
             </p>
 
             <div class="table-wrap">
@@ -31,7 +32,6 @@
                             <th>Ordem</th>
                             <th>Loja</th>
                             <th>ID</th>
-                            <th>Hora</th>
                             <th>Status</th>
                         </tr>
                     </thead>
@@ -41,7 +41,6 @@
                             <td>{{ e.ordem }}º</td>
                             <td>{{ e.loja }}</td>
                             <td>{{ e.loja_id or '—' }}</td>
-                            <td>{{ e.hora }}</td>
                             <td>
                                 {% if e.status and e.status|lower in ['concluded', 'delivered', 'concluido', 'concluído', 'finalizado'] %}
                                     <span class="status entregue">✔ {{ e.status }}</span>
