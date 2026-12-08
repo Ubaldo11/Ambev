@@ -5,7 +5,7 @@ Uso:
     python database.py     # roda a carga (lê CSV -> recria banco -> popula)
     from database import pesquisa   # só importa a função (não roda carga)
 """
-
+import os
 import sqlite3
 import pandas as pd
 
@@ -42,12 +42,23 @@ def conectar():
 # Carga (só roda quando você executa `python database.py`)
 # ---------------------------------------------------------------------------
 def carregar():
+    import os
+
+    print(f"[DEBUG] CWD: {os.getcwd()}")
+    print(f"[DEBUG] DB_PATH: {DB_PATH}")
+    print(f"[DEBUG] Absoluto: {os.path.abspath(DB_PATH)}")
+    print(f"[DEBUG] Existe? {os.path.exists(DB_PATH)}")
+
+    # -----------------------------------------------------------------
     # 1. Lê o CSV
+    # -----------------------------------------------------------------
     df = pd.read_csv(CSV_PATH, sep=SEP, encoding=ENCODING)
     df.columns = df.columns.str.strip().str.lower()
     print(f"CSV lido: {len(df)} linhas, {len(df.columns)} colunas")
 
+    # -----------------------------------------------------------------
     # 2. Valida colunas
+    # -----------------------------------------------------------------
     necessarias = {
         COL_MOTORISTA, COL_PLACA, COL_TOUR_ID,
         COL_LOJA, COL_STATUS, COL_DATA, COL_ORDEM, COL_LOJA_ID,
@@ -56,12 +67,16 @@ def carregar():
     if faltando:
         raise ValueError(f"CSV não tem as colunas: {faltando}")
 
+    # -----------------------------------------------------------------
     # 3. Seleciona só o que interessa
+    # -----------------------------------------------------------------
     cols_usadas = [COL_LOJA, COL_MOTORISTA, COL_PLACA, COL_LOJA_ID,
                    COL_TOUR_ID, COL_STATUS, COL_DATA, COL_ORDEM]
     df = df[cols_usadas].copy().dropna(how="all")
 
+    # -----------------------------------------------------------------
     # 4. Data: ISO 8601 UTC -> Brasília
+    # -----------------------------------------------------------------
     df[COL_DATA] = pd.to_datetime(df[COL_DATA], utc=True, errors="coerce")
     linhas_antes = len(df)
     df = df.dropna(subset=[COL_DATA])
@@ -72,11 +87,15 @@ def carregar():
     df["data_dia"]  = df[COL_DATA].dt.strftime("%Y-%m-%d")
     df["data_hora"] = df[COL_DATA].dt.strftime("%H:%M:%S")
 
+    # -----------------------------------------------------------------
     # 5. Tipos numéricos
+    # -----------------------------------------------------------------
     df[COL_TOUR_ID] = pd.to_numeric(df[COL_TOUR_ID], errors="coerce").astype("Int64")
     df[COL_ORDEM]   = pd.to_numeric(df[COL_ORDEM],   errors="coerce").astype("Int64")
 
-    # 6. Deriva as 2 tabelas (MOTORISTAS já com tour_id e data)
+    # -----------------------------------------------------------------
+    # 6. Deriva as 2 tabelas
+    # -----------------------------------------------------------------
     df_mot = (
         df[[COL_MOTORISTA, COL_PLACA, COL_TOUR_ID, "data_dia"]]
         .dropna(subset=[COL_MOTORISTA])
@@ -107,20 +126,19 @@ def carregar():
 
     print(f"MOTORISTAS: {len(df_mot)} | ENTREGAS: {len(df_ent)}")
 
-    # 6.1. Validação de integridade
-    orfaos = df_ent[~df_ent["motorista"].isin(df_mot["motorista"])]
-    if len(orfaos) > 0:
-        print(f"Aviso: {len(orfaos)} entrega(s) com motorista inexistente.")
+    # -----------------------------------------------------------------
+    # 7. Apaga o banco e recria do zero
+    # -----------------------------------------------------------------
+    if os.path.exists(DB_PATH):
+        os.remove(DB_PATH)
+        print(f"Banco '{DB_PATH}' apagado.")
+    else:
+        print(f"[DEBUG] Arquivo NÃO existe em {os.path.abspath(DB_PATH)}")
 
-    # 7. Recria o banco e carrega
     conexao = conectar()
     try:
         cursor = conexao.cursor()
         cursor.executescript("""
-        DROP TABLE IF EXISTS MOTORISTAS;
-        DROP TABLE IF EXISTS ENTREGAS;
-        
-
         CREATE TABLE MOTORISTAS (
             motorista TEXT PRIMARY KEY,
             placa     TEXT NOT NULL,
