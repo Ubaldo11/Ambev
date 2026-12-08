@@ -2,18 +2,21 @@
 database.py — Carrega o CSV diário da Ambev no SQLite (ambev.db) e expõe consultas.
 
 Uso:
-    python database.py     # roda a carga (lê CSV -> recria banco -> popula)
+    python database.py              # roda a carga (cria/popula se necessário)
     from database import pesquisa   # só importa a função (não roda carga)
 """
-import os
+
 import sqlite3
+import os
 import pandas as pd
 
 # ---------------------------------------------------------------------------
 # CONFIG
 # ---------------------------------------------------------------------------
-CSV_PATH = "data/ambev.csv"
-DB_PATH  = "ambev.db"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH  = os.path.join(BASE_DIR, "ambev.db")
+CSV_PATH = os.path.join(BASE_DIR, "data", "ambev.csv")
+
 SEP      = ";"
 ENCODING = "utf-8"
 
@@ -38,27 +41,35 @@ def conectar():
     return conexao
 
 
+def banco_ok():
+    """Retorna True se o banco existe, tem as tabelas e tem dados."""
+    if not os.path.exists(DB_PATH):
+        return False
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        try:
+            tabelas = {r[0] for r in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'")}
+            if "ENTREGAS" not in tabelas or "MOTORISTAS" not in tabelas:
+                return False
+            n = conn.execute("SELECT COUNT(*) FROM ENTREGAS").fetchone()[0]
+            return n > 0
+        finally:
+            conn.close()
+    except sqlite3.DatabaseError:
+        return False
+
+
 # ---------------------------------------------------------------------------
-# Carga (só roda quando você executa `python database.py`)
+# Carga (só roda se o banco não existir ou estiver vazio)
 # ---------------------------------------------------------------------------
 def carregar():
-    import os
-
-    print(f"[DEBUG] CWD: {os.getcwd()}")
-    print(f"[DEBUG] DB_PATH: {DB_PATH}")
-    print(f"[DEBUG] Absoluto: {os.path.abspath(DB_PATH)}")
-    print(f"[DEBUG] Existe? {os.path.exists(DB_PATH)}")
-
-    # -----------------------------------------------------------------
     # 1. Lê o CSV
-    # -----------------------------------------------------------------
     df = pd.read_csv(CSV_PATH, sep=SEP, encoding=ENCODING)
     df.columns = df.columns.str.strip().str.lower()
     print(f"CSV lido: {len(df)} linhas, {len(df.columns)} colunas")
 
-    # -----------------------------------------------------------------
     # 2. Valida colunas
-    # -----------------------------------------------------------------
     necessarias = {
         COL_MOTORISTA, COL_PLACA, COL_TOUR_ID,
         COL_LOJA, COL_STATUS, COL_DATA, COL_ORDEM, COL_LOJA_ID,
@@ -67,16 +78,12 @@ def carregar():
     if faltando:
         raise ValueError(f"CSV não tem as colunas: {faltando}")
 
-    # -----------------------------------------------------------------
     # 3. Seleciona só o que interessa
-    # -----------------------------------------------------------------
     cols_usadas = [COL_LOJA, COL_MOTORISTA, COL_PLACA, COL_LOJA_ID,
                    COL_TOUR_ID, COL_STATUS, COL_DATA, COL_ORDEM]
     df = df[cols_usadas].copy().dropna(how="all")
 
-    # -----------------------------------------------------------------
     # 4. Data: ISO 8601 UTC -> Brasília
-    # -----------------------------------------------------------------
     df[COL_DATA] = pd.to_datetime(df[COL_DATA], utc=True, errors="coerce")
     linhas_antes = len(df)
     df = df.dropna(subset=[COL_DATA])
@@ -87,15 +94,11 @@ def carregar():
     df["data_dia"]  = df[COL_DATA].dt.strftime("%Y-%m-%d")
     df["data_hora"] = df[COL_DATA].dt.strftime("%H:%M:%S")
 
-    # -----------------------------------------------------------------
     # 5. Tipos numéricos
-    # -----------------------------------------------------------------
     df[COL_TOUR_ID] = pd.to_numeric(df[COL_TOUR_ID], errors="coerce").astype("Int64")
     df[COL_ORDEM]   = pd.to_numeric(df[COL_ORDEM],   errors="coerce").astype("Int64")
 
-    # -----------------------------------------------------------------
     # 6. Deriva as 2 tabelas
-    # -----------------------------------------------------------------
     df_mot = (
         df[[COL_MOTORISTA, COL_PLACA, COL_TOUR_ID, "data_dia"]]
         .dropna(subset=[COL_MOTORISTA])
@@ -126,27 +129,24 @@ def carregar():
 
     print(f"MOTORISTAS: {len(df_mot)} | ENTREGAS: {len(df_ent)}")
 
-    # -----------------------------------------------------------------
-    # 7. Apaga o banco e recria do zero
-    # -----------------------------------------------------------------
-    if os.path.exists(DB_PATH):
-        os.remove(DB_PATH)
-        print(f"Banco '{DB_PATH}' apagado.")
-    else:
-        print(f"[DEBUG] Arquivo NÃO existe em {os.path.abspath(DB_PATH)}")
+    # 6.1. Validação de integridade
+    orfaos = df_ent[~df_ent["motorista"].isin(df_mot["motorista"])]
+    if len(orfaos) > 0:
+        print(f"Aviso: {len(orfaos)} entrega(s) com motorista inexistente.")
 
+    # 7. Cria as tabelas se não existirem e carrega (SEM apagar o banco)
     conexao = conectar()
     try:
         cursor = conexao.cursor()
         cursor.executescript("""
-        CREATE TABLE MOTORISTAS (
+        CREATE TABLE IF NOT EXISTS MOTORISTAS (
             motorista TEXT PRIMARY KEY,
             placa     TEXT NOT NULL,
             tour_id   INTEGER NOT NULL UNIQUE,
             data      TEXT
         );
 
-        CREATE TABLE ENTREGAS (
+        CREATE TABLE IF NOT EXISTS ENTREGAS (
             loja      TEXT NOT NULL,
             loja_id   TEXT,
             motorista TEXT NOT NULL,
@@ -228,8 +228,13 @@ def pesquisa(termo):
     finally:
         conexao.close()
 
+
 # ---------------------------------------------------------------------------
-# Execução direta: roda a carga
+# Execução direta: roda a carga (se necessário)
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
-    carregar()
+    if banco_ok():
+        print("Banco já existe e tem dados. Nada a fazer.")
+    else:
+        print("Banco ausente/vazio. Rodando carga...")
+        carregar()
